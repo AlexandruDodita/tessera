@@ -11,12 +11,9 @@ It sounds small, and it is the classic "hello world" of graphics. Every later fr
 
 ## Where the code goes
 
-| Piece | Where |
-|---|---|
-| SDL start-up, the window, the event loop, quitting | [`src/Tessera.App/Program.cs`](../../src/Tessera.App/Program.cs) (right now just `return 0;`) |
-| Everything GPU: creating the device, claiming the window, the per-frame clear | New file(s) in [`src/Tessera.Render/`](../../src/Tessera.Render/), e.g. a renderer class that App creates with the window and calls once per frame |
+All of it goes in [`src/Tessera.App/Program.cs`](../../src/Tessera.App/Program.cs): SDL start-up, the window, the GPU device, the event loop, the per-frame clear and quitting. One file keeps the whole loop in view while you learn it. [Task 002](002-cube-of-shame.md) starts by moving the GPU half into `Tessera.Render`.
 
-Only `Tessera.Render` and `Tessera.App` may touch SDL; both already reference the ppy.SDL3-CS package and allow `unsafe` code. A simple split: App owns the window, Render owns the GPU.
+`Tessera.App` already gets the ppy.SDL3-CS package (through its reference to `Tessera.Render`) and allows `unsafe` code.
 
 ## How to run it
 
@@ -71,19 +68,13 @@ The [SDL GPU examples](https://github.com/TheSpydog/SDL_gpu_examples) repo has `
 </details>
 
 <details>
-<summary>2. How do App and Render talk?</summary>
-
-Keep it boring. For example, App creates the window and passes the `SDL_Window*` to a Render class. That class creates the device in its constructor, has a method that draws one frame, and cleans up in `Dispose`. Events stay in App.
-</details>
-
-<details>
-<summary>3. The window image is sometimes null</summary>
+<summary>2. The window image is sometimes null</summary>
 
 Use `SDL_WaitAndAcquireGPUSwapchainTexture`. It returns `false` only on a real error. The texture it hands back can still be `null`, for example while the window is minimised. Then skip the render pass, but still submit the command buffer you acquired.
 </details>
 
 <details>
-<summary>4. How do I clear?</summary>
+<summary>3. How do I clear?</summary>
 
 A render pass with one colour target already clears: begin it, end it, done. The target info (`SDL_GPUColorTargetInfo`) needs:
 - `texture`: the window image;
@@ -93,7 +84,7 @@ A render pass with one colour target already clears: begin it, end it, done. The
 </details>
 
 <details>
-<summary>5. C# structs and pointers</summary>
+<summary>4. C# structs and pointers</summary>
 
 SDL wants pointers to structs. A local struct lives on the stack, so you can take its address directly:
 
@@ -108,7 +99,7 @@ Events work the same way: `SDL_Event e; while (SDL_PollEvent(&e)) { ... }`. Then
 </details>
 
 <details>
-<summary>6. Quitting cleanly</summary>
+<summary>5. Quitting cleanly</summary>
 
 Reverse order of creation:
 1. Wait for the GPU to finish (`SDL_WaitForGPUIdle`).
@@ -119,7 +110,7 @@ Reverse order of creation:
 </details>
 
 <details>
-<summary>7. It crashed, or nothing shows up</summary>
+<summary>6. It crashed, or nothing shows up</summary>
 
 Almost every SDL function returns `false` or `null` on failure, and `SDL_GetError()` says why. A three-line helper that throws with `SDL_GetError()` when a call fails is worth having from day one. If there's a crash, scroll up: a `Validation Error` just before it is usually the real story.
 </details>
@@ -149,4 +140,4 @@ Almost every SDL function returns `false` or `null` on failure, and `SDL_GetErro
 
 ## After this
 
-[Task 002](002-cube-of-shame.md): put something in that window. Something magenta.
+[Task 002](002-cube-of-shame.md): move the GPU code into `Tessera.Render`, then put something in that window. Something magenta.

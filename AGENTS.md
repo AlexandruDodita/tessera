@@ -53,6 +53,7 @@ The user names the mode for a task. If it is unclear, ask.
 - `scripts/run.sh [app args]`: build and run the app on Linux with the Vulkan validation layer. Under WSL: WSLg window on lavapipe (CPU); on native Linux: the real GPU.
 - `scripts/win-client.sh [app args]`: publish the Windows build to `%TEMP%\tessera` and run it on the real GPU (no validation layers).
 - Python side tools: `uv run --project tools/py python <script>`.
+- Agents test the app headless: `SDL_VIDEO_DRIVER=offscreen scripts/run.sh`. Never open visible windows on the user's desktop (no plain `run.sh`, no `win-client.sh`) unless the user asks.
 
 ## Layout
 

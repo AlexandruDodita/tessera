@@ -16,9 +16,21 @@ The cube uses the same vertex type and the same rules as the chunk mesher. So in
 ## Where the code goes
 
 - `shaders/cube.slang`: the vertex and fragment shader, in one file.
-- `src/Tessera.Render/`: loading shaders, the pipeline, buffers and upload, the depth texture, drawing.
+- `src/Tessera.Render/`: the GPU code from Task 001 (moved there first, see below), then loading shaders, the pipeline, buffers and upload, the depth texture, drawing.
 - The cube's mesh (24 vertices, 36 indices): anywhere in Render or App. It's throwaway.
 - The camera: positions in `double`, in App or a small type in Render.
+
+## First: move the GPU code into Tessera.Render
+
+Your Task 001 code lives in `Program.cs`. This task adds a pipeline, buffers and a depth texture, so split it before the cube moves in:
+- **App** (`Program.cs`) keeps SDL start-up, the window, the event loop and quitting.
+- **Render** (new file(s) in [`src/Tessera.Render/`](../../src/Tessera.Render/)) takes the GPU half: creating the device, claiming the window, the per-frame clear, and releasing it all on quit.
+
+Keep it boring. For example, App creates the window and passes the `SDL_Window*` to a renderer class. That class creates the device in its constructor, has a method that draws one frame, and cleans up in `Dispose`. Events stay in App.
+
+Only `Tessera.Render` and `Tessera.App` may touch SDL. `Tessera.Render` already references the ppy.SDL3-CS package and allows `unsafe` code.
+
+Before the cube: `scripts/run.sh` looks and behaves exactly as at the end of Task 001, and `Program.cs` has no GPU calls left.
 
 ## Steps
 
@@ -212,6 +224,7 @@ Mind the order: `ddy` first. The framebuffer's y axis points down, so `cross(ddx
   - faces in visibly different shades;
   - not inside out.
 - Resizing the window keeps it working, and the terminal shows no `Validation Error`.
+- `Program.cs` keeps the window and events; all GPU code lives in `Tessera.Render`.
 - `scripts/win-client.sh` shows the same on your Windows GPU.
 - `scripts/check.sh` passes.
 

@@ -4,7 +4,7 @@ Hands-on tasks the developer writes (agents help in mentor mode; see [AGENTS.md]
 
 | # | Task | What you build | Status |
 |---|---|---|---|
-| 001 | [Open a window](001-open-a-window.md) | SDL window, Vulkan GPU device with validation, a loop that clears the screen | Open |
-| 002 | [The cube of shame](002-cube-of-shame.md) | Shaders, pipeline, upload, camera and depth: a magenta placeholder cube | Open |
+| 001 | [Open a window](001-open-a-window.md) | SDL window, Vulkan GPU device with validation, a loop that clears the screen | Done |
+| 002 | [The cube of shame](002-cube-of-shame.md) | GPU code moved into `Tessera.Render`, then shaders, pipeline, upload, camera and depth: a magenta placeholder cube | Open |
 | 003 | [The chunk mesher](003-chunk-mesher.md) | `ChunkMesher.Build`: a chunk in, visible faces out; replaces the cube | Open (tests: `scripts/task.sh 003`) |
 | 004 | Noise v1 | A first noise generator in `Tessera.World` | Planned, brief not written yet |
