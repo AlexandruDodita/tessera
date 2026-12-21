@@ -79,3 +79,8 @@ Decisions about Tessera, newest last. Each entry gives the decision, why it was 
 
 - Ambition and scope: what "going well" looks like (personal or with friends, early access, a commercial release).
 - First hands-on work for the developer: a first chunk on screen, then a first version of noise generation (open to change).
+- Player-made models: players build models out of micro-voxels, the game ships some designs, and models can be imported from the net. Leaning towards:
+  - **Physics is derived.** Mass, strength and similar properties are computed from the voxels' materials and shape, and cached per shape in the shape library.
+  - **Behaviour is declared.** Sitting, rails, hinges and similar abilities come from special parts placed inside a model, not from guessing its shape. Bundled designs use the same parts.
+  - **Imports.** Voxel formats (MagicaVoxel `.vox`, Minecraft schematics) map almost directly; meshes (`.obj`, `.gltf`) need voxelising. Imported shapes keep a source and licence field.
+  - Still open: one material per model, or a material per voxel (more expressive, but strength then needs real structural analysis and the editor needs material painting).
