@@ -1,0 +1,246 @@
+// Determinism guard for Tessera.World: these APIs can give different results on different
+// CPUs, OSes or runs, so world generation must not use them (docs/research/07).
+// Method entries are documentation comment IDs, one per overload.
+
+// Randomness, hashing and clocks that differ between runs.
+T:System.Random;Not reproducible across .NET versions. Derive values from seed and coordinates with integer math.
+T:System.Security.Cryptography.RandomNumberGenerator;Nondeterministic.
+M:System.Guid.NewGuid;Nondeterministic.
+T:System.HashCode;Randomly seeded per process.
+M:System.String.GetHashCode;Randomized per process.
+M:System.String.GetHashCode(System.StringComparison);Randomized per process.
+M:System.String.GetHashCode(System.ReadOnlySpan{System.Char});Randomized per process.
+M:System.String.GetHashCode(System.ReadOnlySpan{System.Char},System.StringComparison);Randomized per process.
+P:System.DateTime.Now;Clock.
+P:System.DateTime.UtcNow;Clock.
+P:System.DateTime.Today;Clock.
+P:System.DateTimeOffset.Now;Clock.
+P:System.DateTimeOffset.UtcNow;Clock.
+P:System.Environment.TickCount;Clock.
+P:System.Environment.TickCount64;Clock.
+P:System.TimeProvider.System;Clock.
+T:System.Diagnostics.Stopwatch;Clock.
+
+// Width depends on the CPU (Vector<T>) or the hardware path taken (intrinsics, Native/Estimate variants).
+T:System.Numerics.Vector`1;Width depends on the CPU.
+T:System.Numerics.Vector;Operates on CPU-width Vector<T>.
+N:System.Runtime.Intrinsics;Hardware-specific results.
+M:System.Double.ConvertToIntegerNative``1(System.Double);Platform-specific overflow behaviour.
+M:System.Single.ConvertToIntegerNative``1(System.Single);Platform-specific overflow behaviour.
+M:System.Half.ConvertToIntegerNative``1(System.Half);Platform-specific overflow behaviour.
+
+// Transcendental functions and *Estimate/*Native variants: results vary by OS math library and CPU.
+M:System.Math.Acos(System.Double);Platform-dependent result. Use integer math.
+M:System.Math.Acosh(System.Double);Platform-dependent result. Use integer math.
+M:System.Math.Asin(System.Double);Platform-dependent result. Use integer math.
+M:System.Math.Asinh(System.Double);Platform-dependent result. Use integer math.
+M:System.Math.Atan(System.Double);Platform-dependent result. Use integer math.
+M:System.Math.Atan2(System.Double,System.Double);Platform-dependent result. Use integer math.
+M:System.Math.Atanh(System.Double);Platform-dependent result. Use integer math.
+M:System.Math.Cbrt(System.Double);Platform-dependent result. Use integer math.
+M:System.Math.Cos(System.Double);Platform-dependent result. Use integer math.
+M:System.Math.Cosh(System.Double);Platform-dependent result. Use integer math.
+M:System.Math.Exp(System.Double);Platform-dependent result. Use integer math.
+M:System.Math.Log(System.Double);Platform-dependent result. Use integer math.
+M:System.Math.Log(System.Double,System.Double);Platform-dependent result. Use integer math.
+M:System.Math.Log10(System.Double);Platform-dependent result. Use integer math.
+M:System.Math.Log2(System.Double);Platform-dependent result. Use integer math.
+M:System.Math.Pow(System.Double,System.Double);Platform-dependent result. Use integer math.
+M:System.Math.ReciprocalEstimate(System.Double);Platform-dependent result. Use integer math.
+M:System.Math.ReciprocalSqrtEstimate(System.Double);Platform-dependent result. Use integer math.
+M:System.Math.Sin(System.Double);Platform-dependent result. Use integer math.
+M:System.Math.SinCos(System.Double);Platform-dependent result. Use integer math.
+M:System.Math.Sinh(System.Double);Platform-dependent result. Use integer math.
+M:System.Math.Tan(System.Double);Platform-dependent result. Use integer math.
+M:System.Math.Tanh(System.Double);Platform-dependent result. Use integer math.
+M:System.MathF.Acos(System.Single);Platform-dependent result. Use integer math.
+M:System.MathF.Acosh(System.Single);Platform-dependent result. Use integer math.
+M:System.MathF.Asin(System.Single);Platform-dependent result. Use integer math.
+M:System.MathF.Asinh(System.Single);Platform-dependent result. Use integer math.
+M:System.MathF.Atan(System.Single);Platform-dependent result. Use integer math.
+M:System.MathF.Atan2(System.Single,System.Single);Platform-dependent result. Use integer math.
+M:System.MathF.Atanh(System.Single);Platform-dependent result. Use integer math.
+M:System.MathF.Cbrt(System.Single);Platform-dependent result. Use integer math.
+M:System.MathF.Cos(System.Single);Platform-dependent result. Use integer math.
+M:System.MathF.Cosh(System.Single);Platform-dependent result. Use integer math.
+M:System.MathF.Exp(System.Single);Platform-dependent result. Use integer math.
+M:System.MathF.Log(System.Single);Platform-dependent result. Use integer math.
+M:System.MathF.Log(System.Single,System.Single);Platform-dependent result. Use integer math.
+M:System.MathF.Log10(System.Single);Platform-dependent result. Use integer math.
+M:System.MathF.Log2(System.Single);Platform-dependent result. Use integer math.
+M:System.MathF.Pow(System.Single,System.Single);Platform-dependent result. Use integer math.
+M:System.MathF.ReciprocalEstimate(System.Single);Platform-dependent result. Use integer math.
+M:System.MathF.ReciprocalSqrtEstimate(System.Single);Platform-dependent result. Use integer math.
+M:System.MathF.Sin(System.Single);Platform-dependent result. Use integer math.
+M:System.MathF.SinCos(System.Single);Platform-dependent result. Use integer math.
+M:System.MathF.Sinh(System.Single);Platform-dependent result. Use integer math.
+M:System.MathF.Tan(System.Single);Platform-dependent result. Use integer math.
+M:System.MathF.Tanh(System.Single);Platform-dependent result. Use integer math.
+M:System.Double.Acos(System.Double);Platform-dependent result. Use integer math.
+M:System.Double.AcosPi(System.Double);Platform-dependent result. Use integer math.
+M:System.Double.Acosh(System.Double);Platform-dependent result. Use integer math.
+M:System.Double.Asin(System.Double);Platform-dependent result. Use integer math.
+M:System.Double.AsinPi(System.Double);Platform-dependent result. Use integer math.
+M:System.Double.Asinh(System.Double);Platform-dependent result. Use integer math.
+M:System.Double.Atan(System.Double);Platform-dependent result. Use integer math.
+M:System.Double.Atan2(System.Double,System.Double);Platform-dependent result. Use integer math.
+M:System.Double.Atan2Pi(System.Double,System.Double);Platform-dependent result. Use integer math.
+M:System.Double.AtanPi(System.Double);Platform-dependent result. Use integer math.
+M:System.Double.Atanh(System.Double);Platform-dependent result. Use integer math.
+M:System.Double.Cbrt(System.Double);Platform-dependent result. Use integer math.
+M:System.Double.ClampNative(System.Double,System.Double,System.Double);Platform-dependent result. Use integer math.
+M:System.Double.Cos(System.Double);Platform-dependent result. Use integer math.
+M:System.Double.CosPi(System.Double);Platform-dependent result. Use integer math.
+M:System.Double.Cosh(System.Double);Platform-dependent result. Use integer math.
+M:System.Double.Exp(System.Double);Platform-dependent result. Use integer math.
+M:System.Double.Exp10(System.Double);Platform-dependent result. Use integer math.
+M:System.Double.Exp10M1(System.Double);Platform-dependent result. Use integer math.
+M:System.Double.Exp2(System.Double);Platform-dependent result. Use integer math.
+M:System.Double.Exp2M1(System.Double);Platform-dependent result. Use integer math.
+M:System.Double.ExpM1(System.Double);Platform-dependent result. Use integer math.
+M:System.Double.Hypot(System.Double,System.Double);Platform-dependent result. Use integer math.
+M:System.Double.Log(System.Double);Platform-dependent result. Use integer math.
+M:System.Double.Log(System.Double,System.Double);Platform-dependent result. Use integer math.
+M:System.Double.Log10(System.Double);Platform-dependent result. Use integer math.
+M:System.Double.Log10P1(System.Double);Platform-dependent result. Use integer math.
+M:System.Double.Log2(System.Double);Platform-dependent result. Use integer math.
+M:System.Double.Log2P1(System.Double);Platform-dependent result. Use integer math.
+M:System.Double.LogP1(System.Double);Platform-dependent result. Use integer math.
+M:System.Double.MaxNative(System.Double,System.Double);Platform-dependent result. Use integer math.
+M:System.Double.MinNative(System.Double,System.Double);Platform-dependent result. Use integer math.
+M:System.Double.MultiplyAddEstimate(System.Double,System.Double,System.Double);Platform-dependent result. Use integer math.
+M:System.Double.Pow(System.Double,System.Double);Platform-dependent result. Use integer math.
+M:System.Double.ReciprocalEstimate(System.Double);Platform-dependent result. Use integer math.
+M:System.Double.ReciprocalSqrtEstimate(System.Double);Platform-dependent result. Use integer math.
+M:System.Double.RootN(System.Double,System.Int32);Platform-dependent result. Use integer math.
+M:System.Double.Sin(System.Double);Platform-dependent result. Use integer math.
+M:System.Double.SinCos(System.Double);Platform-dependent result. Use integer math.
+M:System.Double.SinCosPi(System.Double);Platform-dependent result. Use integer math.
+M:System.Double.SinPi(System.Double);Platform-dependent result. Use integer math.
+M:System.Double.Sinh(System.Double);Platform-dependent result. Use integer math.
+M:System.Double.Tan(System.Double);Platform-dependent result. Use integer math.
+M:System.Double.TanPi(System.Double);Platform-dependent result. Use integer math.
+M:System.Double.Tanh(System.Double);Platform-dependent result. Use integer math.
+M:System.Single.Acos(System.Single);Platform-dependent result. Use integer math.
+M:System.Single.AcosPi(System.Single);Platform-dependent result. Use integer math.
+M:System.Single.Acosh(System.Single);Platform-dependent result. Use integer math.
+M:System.Single.Asin(System.Single);Platform-dependent result. Use integer math.
+M:System.Single.AsinPi(System.Single);Platform-dependent result. Use integer math.
+M:System.Single.Asinh(System.Single);Platform-dependent result. Use integer math.
+M:System.Single.Atan(System.Single);Platform-dependent result. Use integer math.
+M:System.Single.Atan2(System.Single,System.Single);Platform-dependent result. Use integer math.
+M:System.Single.Atan2Pi(System.Single,System.Single);Platform-dependent result. Use integer math.
+M:System.Single.AtanPi(System.Single);Platform-dependent result. Use integer math.
+M:System.Single.Atanh(System.Single);Platform-dependent result. Use integer math.
+M:System.Single.Cbrt(System.Single);Platform-dependent result. Use integer math.
+M:System.Single.ClampNative(System.Single,System.Single,System.Single);Platform-dependent result. Use integer math.
+M:System.Single.Cos(System.Single);Platform-dependent result. Use integer math.
+M:System.Single.CosPi(System.Single);Platform-dependent result. Use integer math.
+M:System.Single.Cosh(System.Single);Platform-dependent result. Use integer math.
+M:System.Single.Exp(System.Single);Platform-dependent result. Use integer math.
+M:System.Single.Exp10(System.Single);Platform-dependent result. Use integer math.
+M:System.Single.Exp10M1(System.Single);Platform-dependent result. Use integer math.
+M:System.Single.Exp2(System.Single);Platform-dependent result. Use integer math.
+M:System.Single.Exp2M1(System.Single);Platform-dependent result. Use integer math.
+M:System.Single.ExpM1(System.Single);Platform-dependent result. Use integer math.
+M:System.Single.Hypot(System.Single,System.Single);Platform-dependent result. Use integer math.
+M:System.Single.Log(System.Single);Platform-dependent result. Use integer math.
+M:System.Single.Log(System.Single,System.Single);Platform-dependent result. Use integer math.
+M:System.Single.Log10(System.Single);Platform-dependent result. Use integer math.
+M:System.Single.Log10P1(System.Single);Platform-dependent result. Use integer math.
+M:System.Single.Log2(System.Single);Platform-dependent result. Use integer math.
+M:System.Single.Log2P1(System.Single);Platform-dependent result. Use integer math.
+M:System.Single.LogP1(System.Single);Platform-dependent result. Use integer math.
+M:System.Single.MaxNative(System.Single,System.Single);Platform-dependent result. Use integer math.
+M:System.Single.MinNative(System.Single,System.Single);Platform-dependent result. Use integer math.
+M:System.Single.MultiplyAddEstimate(System.Single,System.Single,System.Single);Platform-dependent result. Use integer math.
+M:System.Single.Pow(System.Single,System.Single);Platform-dependent result. Use integer math.
+M:System.Single.ReciprocalEstimate(System.Single);Platform-dependent result. Use integer math.
+M:System.Single.ReciprocalSqrtEstimate(System.Single);Platform-dependent result. Use integer math.
+M:System.Single.RootN(System.Single,System.Int32);Platform-dependent result. Use integer math.
+M:System.Single.Sin(System.Single);Platform-dependent result. Use integer math.
+M:System.Single.SinCos(System.Single);Platform-dependent result. Use integer math.
+M:System.Single.SinCosPi(System.Single);Platform-dependent result. Use integer math.
+M:System.Single.SinPi(System.Single);Platform-dependent result. Use integer math.
+M:System.Single.Sinh(System.Single);Platform-dependent result. Use integer math.
+M:System.Single.Tan(System.Single);Platform-dependent result. Use integer math.
+M:System.Single.TanPi(System.Single);Platform-dependent result. Use integer math.
+M:System.Single.Tanh(System.Single);Platform-dependent result. Use integer math.
+M:System.Half.Acos(System.Half);Platform-dependent result. Use integer math.
+M:System.Half.AcosPi(System.Half);Platform-dependent result. Use integer math.
+M:System.Half.Acosh(System.Half);Platform-dependent result. Use integer math.
+M:System.Half.Asin(System.Half);Platform-dependent result. Use integer math.
+M:System.Half.AsinPi(System.Half);Platform-dependent result. Use integer math.
+M:System.Half.Asinh(System.Half);Platform-dependent result. Use integer math.
+M:System.Half.Atan(System.Half);Platform-dependent result. Use integer math.
+M:System.Half.Atan2(System.Half,System.Half);Platform-dependent result. Use integer math.
+M:System.Half.Atan2Pi(System.Half,System.Half);Platform-dependent result. Use integer math.
+M:System.Half.AtanPi(System.Half);Platform-dependent result. Use integer math.
+M:System.Half.Atanh(System.Half);Platform-dependent result. Use integer math.
+M:System.Half.Cbrt(System.Half);Platform-dependent result. Use integer math.
+M:System.Half.ClampNative(System.Half,System.Half,System.Half);Platform-dependent result. Use integer math.
+M:System.Half.Cos(System.Half);Platform-dependent result. Use integer math.
+M:System.Half.CosPi(System.Half);Platform-dependent result. Use integer math.
+M:System.Half.Cosh(System.Half);Platform-dependent result. Use integer math.
+M:System.Half.Exp(System.Half);Platform-dependent result. Use integer math.
+M:System.Half.Exp10(System.Half);Platform-dependent result. Use integer math.
+M:System.Half.Exp10M1(System.Half);Platform-dependent result. Use integer math.
+M:System.Half.Exp2(System.Half);Platform-dependent result. Use integer math.
+M:System.Half.Exp2M1(System.Half);Platform-dependent result. Use integer math.
+M:System.Half.ExpM1(System.Half);Platform-dependent result. Use integer math.
+M:System.Half.Hypot(System.Half,System.Half);Platform-dependent result. Use integer math.
+M:System.Half.Log(System.Half);Platform-dependent result. Use integer math.
+M:System.Half.Log(System.Half,System.Half);Platform-dependent result. Use integer math.
+M:System.Half.Log10(System.Half);Platform-dependent result. Use integer math.
+M:System.Half.Log10P1(System.Half);Platform-dependent result. Use integer math.
+M:System.Half.Log2(System.Half);Platform-dependent result. Use integer math.
+M:System.Half.Log2P1(System.Half);Platform-dependent result. Use integer math.
+M:System.Half.LogP1(System.Half);Platform-dependent result. Use integer math.
+M:System.Half.MaxNative(System.Half,System.Half);Platform-dependent result. Use integer math.
+M:System.Half.MinNative(System.Half,System.Half);Platform-dependent result. Use integer math.
+M:System.Half.MultiplyAddEstimate(System.Half,System.Half,System.Half);Platform-dependent result. Use integer math.
+M:System.Half.Pow(System.Half,System.Half);Platform-dependent result. Use integer math.
+M:System.Half.ReciprocalEstimate(System.Half);Platform-dependent result. Use integer math.
+M:System.Half.ReciprocalSqrtEstimate(System.Half);Platform-dependent result. Use integer math.
+M:System.Half.RootN(System.Half,System.Int32);Platform-dependent result. Use integer math.
+M:System.Half.Sin(System.Half);Platform-dependent result. Use integer math.
+M:System.Half.SinCos(System.Half);Platform-dependent result. Use integer math.
+M:System.Half.SinCosPi(System.Half);Platform-dependent result. Use integer math.
+M:System.Half.SinPi(System.Half);Platform-dependent result. Use integer math.
+M:System.Half.Sinh(System.Half);Platform-dependent result. Use integer math.
+M:System.Half.Tan(System.Half);Platform-dependent result. Use integer math.
+M:System.Half.TanPi(System.Half);Platform-dependent result. Use integer math.
+M:System.Half.Tanh(System.Half);Platform-dependent result. Use integer math.
+M:System.Numerics.Vector2.ClampNative(System.Numerics.Vector2,System.Numerics.Vector2,System.Numerics.Vector2);Platform-dependent result. Use integer math.
+M:System.Numerics.Vector2.Cos(System.Numerics.Vector2);Platform-dependent result. Use integer math.
+M:System.Numerics.Vector2.Exp(System.Numerics.Vector2);Platform-dependent result. Use integer math.
+M:System.Numerics.Vector2.Hypot(System.Numerics.Vector2,System.Numerics.Vector2);Platform-dependent result. Use integer math.
+M:System.Numerics.Vector2.Log(System.Numerics.Vector2);Platform-dependent result. Use integer math.
+M:System.Numerics.Vector2.Log2(System.Numerics.Vector2);Platform-dependent result. Use integer math.
+M:System.Numerics.Vector2.MaxNative(System.Numerics.Vector2,System.Numerics.Vector2);Platform-dependent result. Use integer math.
+M:System.Numerics.Vector2.MinNative(System.Numerics.Vector2,System.Numerics.Vector2);Platform-dependent result. Use integer math.
+M:System.Numerics.Vector2.MultiplyAddEstimate(System.Numerics.Vector2,System.Numerics.Vector2,System.Numerics.Vector2);Platform-dependent result. Use integer math.
+M:System.Numerics.Vector2.Sin(System.Numerics.Vector2);Platform-dependent result. Use integer math.
+M:System.Numerics.Vector2.SinCos(System.Numerics.Vector2);Platform-dependent result. Use integer math.
+M:System.Numerics.Vector3.ClampNative(System.Numerics.Vector3,System.Numerics.Vector3,System.Numerics.Vector3);Platform-dependent result. Use integer math.
+M:System.Numerics.Vector3.Cos(System.Numerics.Vector3);Platform-dependent result. Use integer math.
+M:System.Numerics.Vector3.Exp(System.Numerics.Vector3);Platform-dependent result. Use integer math.
+M:System.Numerics.Vector3.Hypot(System.Numerics.Vector3,System.Numerics.Vector3);Platform-dependent result. Use integer math.
+M:System.Numerics.Vector3.Log(System.Numerics.Vector3);Platform-dependent result. Use integer math.
+M:System.Numerics.Vector3.Log2(System.Numerics.Vector3);Platform-dependent result. Use integer math.
+M:System.Numerics.Vector3.MaxNative(System.Numerics.Vector3,System.Numerics.Vector3);Platform-dependent result. Use integer math.
+M:System.Numerics.Vector3.MinNative(System.Numerics.Vector3,System.Numerics.Vector3);Platform-dependent result. Use integer math.
+M:System.Numerics.Vector3.MultiplyAddEstimate(System.Numerics.Vector3,System.Numerics.Vector3,System.Numerics.Vector3);Platform-dependent result. Use integer math.
+M:System.Numerics.Vector3.Sin(System.Numerics.Vector3);Platform-dependent result. Use integer math.
+M:System.Numerics.Vector3.SinCos(System.Numerics.Vector3);Platform-dependent result. Use integer math.
+M:System.Numerics.Vector4.ClampNative(System.Numerics.Vector4,System.Numerics.Vector4,System.Numerics.Vector4);Platform-dependent result. Use integer math.
+M:System.Numerics.Vector4.Cos(System.Numerics.Vector4);Platform-dependent result. Use integer math.
+M:System.Numerics.Vector4.Exp(System.Numerics.Vector4);Platform-dependent result. Use integer math.
+M:System.Numerics.Vector4.Hypot(System.Numerics.Vector4,System.Numerics.Vector4);Platform-dependent result. Use integer math.
+M:System.Numerics.Vector4.Log(System.Numerics.Vector4);Platform-dependent result. Use integer math.
+M:System.Numerics.Vector4.Log2(System.Numerics.Vector4);Platform-dependent result. Use integer math.
+M:System.Numerics.Vector4.MaxNative(System.Numerics.Vector4,System.Numerics.Vector4);Platform-dependent result. Use integer math.
+M:System.Numerics.Vector4.MinNative(System.Numerics.Vector4,System.Numerics.Vector4);Platform-dependent result. Use integer math.
+M:System.Numerics.Vector4.MultiplyAddEstimate(System.Numerics.Vector4,System.Numerics.Vector4,System.Numerics.Vector4);Platform-dependent result. Use integer math.
+M:System.Numerics.Vector4.Sin(System.Numerics.Vector4);Platform-dependent result. Use integer math.
+M:System.Numerics.Vector4.SinCos(System.Numerics.Vector4);Platform-dependent result. Use integer math.

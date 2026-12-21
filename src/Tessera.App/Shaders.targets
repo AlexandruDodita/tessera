@@ -1,0 +1,40 @@
+<Project>
+  <!--
+    Compiles shaders/**/*.slang to SPIR-V in shaders/ next to the app (build and publish output).
+    In each file, a function named vertexMain becomes <name>.vert.spv and one named fragmentMain becomes
+    <name>.frag.spv; the SPIR-V keeps those entry point names. Files with neither are modules to import.
+    Output is SPIR-V 1.0 (emitted through GLSL), the version SDL's Vulkan 1.0 device accepts.
+  -->
+  <PropertyGroup>
+    <ShaderSourceDir>$([MSBuild]::NormalizeDirectory($(MSBuildThisFileDirectory)../../shaders))</ShaderSourceDir>
+    <SlangC Condition="'$(SlangC)' == ''">$([MSBuild]::NormalizePath($(MSBuildThisFileDirectory)../../.deps/vulkan/current/x86_64/bin/slangc))</SlangC>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <SlangSource Include="$(ShaderSourceDir)**/*.slang" />
+  </ItemGroup>
+
+  <Target Name="FindShaderStages" BeforeTargets="AssignTargetPaths">
+    <ItemGroup>
+      <SlangEntries Include="@(SlangSource)" Condition="'%(FullPath)' != ''"
+                    HasVertex="$([System.Text.RegularExpressions.Regex]::IsMatch($([System.IO.File]::ReadAllText('%(FullPath)')), '\bvertexMain\s*\('))"
+                    HasFragment="$([System.Text.RegularExpressions.Regex]::IsMatch($([System.IO.File]::ReadAllText('%(FullPath)')), '\bfragmentMain\s*\('))" />
+      <ShaderStage Include="@(SlangEntries)" Condition="'%(SlangEntries.HasVertex)' == 'True'" Entry="vertexMain" Stage="vertex" Spv="%(SlangEntries.RecursiveDir)%(SlangEntries.Filename).vert.spv" />
+      <ShaderStage Include="@(SlangEntries)" Condition="'%(SlangEntries.HasFragment)' == 'True'" Entry="fragmentMain" Stage="fragment" Spv="%(SlangEntries.RecursiveDir)%(SlangEntries.Filename).frag.spv" />
+      <ShaderStage Out="$(IntermediateOutputPath)shaders/%(Spv)" Link="shaders/%(Spv)" />
+      <None Include="@(ShaderStage->'%(Out)')" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+
+  <!-- Runs once per stage; any .slang change rebuilds every stage, since modules can be imported anywhere. -->
+  <Target Name="CompileShaderStage" AfterTargets="FindShaderStages" Inputs="@(SlangSource);$(MSBuildThisFileFullPath)" Outputs="%(ShaderStage.Out)">
+    <Error Condition="!Exists('$(SlangC)')" Text="slangc not found at $(SlangC). Run scripts/setup.sh." />
+    <MakeDir Directories="$([System.IO.Path]::GetDirectoryName('%(ShaderStage.Out)'))" />
+    <Exec Command="&quot;$(SlangC)&quot; &quot;%(ShaderStage.FullPath)&quot; -entry %(ShaderStage.Entry) -stage %(ShaderStage.Stage) -target spirv -emit-spirv-via-glsl -fvk-use-entrypoint-name -I &quot;$(ShaderSourceDir)&quot; -warnings-as-errors all -o &quot;%(ShaderStage.Out)&quot;"
+          ConsoleToMSBuild="true" IgnoreExitCode="true" EchoOff="true" StandardOutputImportance="low" StandardErrorImportance="low">
+      <Output TaskParameter="ExitCode" PropertyName="SlangExitCode" />
+      <Output TaskParameter="ConsoleOutput" ItemName="SlangOutput" />
+    </Exec>
+    <Error Condition="'$(SlangExitCode)' != '0'" File="%(ShaderStage.FullPath)" Text="slangc failed (%(ShaderStage.Entry)):%0A@(SlangOutput, '%0A')" />
+  </Target>
+</Project>

@@ -1,0 +1,52 @@
+{
+    "version": "2.0.0",
+    "options": {
+        "env": {
+            "DOTNET_ROOT": "${env:HOME}/.dotnet",
+            "PATH": "${env:HOME}/.dotnet:${env:PATH}"
+        }
+    },
+    "tasks": [
+        {
+            "label": "build",
+            "type": "shell",
+            "command": "dotnet build Tessera.slnx -c Debug -nologo -tl:off -v q -clp:NoSummary",
+            "group": { "kind": "build", "isDefault": true },
+            "problemMatcher": "$msCompile"
+        },
+        {
+            "label": "check",
+            "type": "shell",
+            "command": "${workspaceFolder}/scripts/check.sh",
+            "group": "test",
+            "problemMatcher": "$msCompile"
+        },
+        {
+            "label": "run",
+            "type": "shell",
+            "command": "${workspaceFolder}/scripts/run.sh",
+            "problemMatcher": "$msCompile"
+        },
+        {
+            "label": "win-client",
+            "type": "shell",
+            "command": "${workspaceFolder}/scripts/win-client.sh",
+            "problemMatcher": "$msCompile"
+        },
+        {
+            "label": "task tests",
+            "type": "shell",
+            "command": "${workspaceFolder}/scripts/task.sh ${input:taskId}",
+            "group": "test",
+            "problemMatcher": "$msCompile"
+        }
+    ],
+    "inputs": [
+        {
+            "id": "taskId",
+            "type": "promptString",
+            "description": "Task number (docs/tasks), e.g. 003",
+            "default": "003"
+        }
+    ]
+}

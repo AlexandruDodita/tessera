@@ -1,0 +1,7 @@
+{
+    "recommendations": [
+        "ms-dotnettools.csdevkit",
+        "ms-vscode-remote.remote-wsl",
+        "shader-slang.slang-language-extension"
+    ]
+}

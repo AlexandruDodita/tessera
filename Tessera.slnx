@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Tessera.Common/Tessera.Common.csproj" />
+    <Project Path="src/Tessera.Voxel/Tessera.Voxel.csproj" />
+    <Project Path="src/Tessera.World/Tessera.World.csproj" />
+    <Project Path="src/Tessera.Meshing/Tessera.Meshing.csproj" />
+    <Project Path="src/Tessera.Render/Tessera.Render.csproj" />
+    <Project Path="src/Tessera.App/Tessera.App.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Tessera.Voxel.Tests/Tessera.Voxel.Tests.csproj" />
+    <Project Path="tests/Tessera.World.Tests/Tessera.World.Tests.csproj" />
+    <Project Path="tests/Tessera.Meshing.Tests/Tessera.Meshing.Tests.csproj" />
+  </Folder>
+</Solution>

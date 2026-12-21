@@ -1,0 +1,20 @@
+# Build output (per OS, see Directory.Build.props)
+artifacts/
+bin/
+obj/
+TestResults/
+
+# Local tools and downloads (scripts/setup.sh)
+.deps/
+tools/py/.venv/
+__pycache__/
+*.py[cod]
+
+# Throwaway sketches and captures
+scratch/
+
+# Editors and local settings
+.vs/
+*.user
+*.suo
+.claude/settings.local.json

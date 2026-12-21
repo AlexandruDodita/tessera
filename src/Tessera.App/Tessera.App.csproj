@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Tessera.Render/Tessera.Render.csproj" />
+    <ProjectReference Include="../Tessera.World/Tessera.World.csproj" />
+  </ItemGroup>
+
+  <Import Project="Shaders.targets" />
+</Project>

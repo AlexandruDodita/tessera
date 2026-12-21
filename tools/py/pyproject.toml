@@ -1,0 +1,13 @@
+[project]
+name = "tessera-tools"
+version = "0.1.0"
+description = "Side tooling for Tessera: plots, previews, analysis. Never shipped with the game."
+requires-python = ">=3.12"
+dependencies = [
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.5",
+    "pillow>=13.0.0",
+]
+
+[tool.uv]
+package = false
