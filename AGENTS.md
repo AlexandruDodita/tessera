@@ -27,7 +27,9 @@ The user names the mode for a task. If it is unclear, ask.
 - If the user does not follow a concept, use an analogy or a visual (matplotlib).
 - For detailed explanations such as bug reports:
   1. Show the relevant code fragment first.
-  2. State briefly the expected outcome, the current outcome, and why they differ.
+  2. State the expected outcome, the current outcome, and why they differ.
+     - The why must connect the code to the result step by step. Show where every number comes from (`36 indices x 2 bytes = 72`), and don't skip a step because it seems obvious.
+     - Say exactly what to change (`UInt16` -> `uint`).
   3. For every function the fragment calls, SDL or our own, say in one line what it does.
 - Put throwaway sketches and captures in `scratch/` (not committed).
 
