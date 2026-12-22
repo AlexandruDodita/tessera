@@ -3,6 +3,7 @@ using static SDL.SDL3;
 using Tessera.Meshing;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Numerics;
 
 namespace Tessera.Render;
 
@@ -14,6 +15,8 @@ public unsafe class GpuRenderer : IDisposable
 
     private SDL_GPUBuffer* vtxBuffer;
     private SDL_GPUBuffer* idxBuffer;
+
+    private SDL_GPUGraphicsPipeline* _pipeline;
     private uint _shaderFormat = SDL_GPU_SHADERFORMAT_SPIRV;
 
 #if DEBUG
@@ -114,6 +117,63 @@ public unsafe class GpuRenderer : IDisposable
 
         var vertexShader = LoadShader("cube.vert.spv", "vertexMain", SDL_GPUShaderStage.SDL_GPU_SHADERSTAGE_VERTEX, 1);
         var fragmentShader = LoadShader("cube.frag.spv", "fragmentMain", SDL_GPUShaderStage.SDL_GPU_SHADERSTAGE_FRAGMENT, 0);
+
+        var vtxBufferDesc = new SDL_GPUVertexBufferDescription
+        {
+            slot = 0,
+            input_rate = SDL_GPUVertexInputRate.SDL_GPU_VERTEXINPUTRATE_VERTEX,
+            pitch = (uint)sizeof(ChunkVertex)
+        };
+
+        var vtxBufferAttr = stackalloc SDL_GPUVertexAttribute[2];
+        vtxBufferAttr[0] = new SDL_GPUVertexAttribute
+        {
+            location = 0,
+            buffer_slot = 0,
+            format = SDL_GPUVertexElementFormat.SDL_GPU_VERTEXELEMENTFORMAT_FLOAT3,
+            offset = 0,
+        };
+        vtxBufferAttr[1] = new SDL_GPUVertexAttribute
+        {
+            location = 1,
+            buffer_slot = 0,
+            format = SDL_GPUVertexElementFormat.SDL_GPU_VERTEXELEMENTFORMAT_UBYTE4_NORM,
+            offset = 12,
+        };
+
+        var vtxBufferInputState = new SDL_GPUVertexInputState
+        {
+            vertex_buffer_descriptions = &vtxBufferDesc,
+            num_vertex_buffers = 1,
+            num_vertex_attributes = 2,
+            vertex_attributes = vtxBufferAttr
+        };
+
+        var colorTarget = new SDL_GPUColorTargetDescription {
+            format = SDL_GetGPUSwapchainTextureFormat(_device, _window)
+        };
+
+        var pipelineInfo = new SDL_GPUGraphicsPipelineCreateInfo{
+            vertex_shader = vertexShader,
+            fragment_shader = fragmentShader,
+            vertex_input_state = vtxBufferInputState,
+            primitive_type = SDL_GPUPrimitiveType.SDL_GPU_PRIMITIVETYPE_TRIANGLELIST,
+            target_info =
+            {
+                num_color_targets = 1,
+                color_target_descriptions = &colorTarget
+            },
+            rasterizer_state = new SDL_GPURasterizerState
+            {
+                cull_mode = SDL_GPUCullMode.SDL_GPU_CULLMODE_BACK,
+                front_face = SDL_GPUFrontFace.SDL_GPU_FRONTFACE_COUNTER_CLOCKWISE,
+            },
+        };
+
+        _pipeline = SDL_CreateGPUGraphicsPipeline(_device, &pipelineInfo);
+
+        SDL_ReleaseGPUShader(_device, vertexShader);
+        SDL_ReleaseGPUShader(_device, fragmentShader);
     }
 
     private SDL_GPUShader* LoadShader(string fileName, string entrypoint, SDL_GPUShaderStage stage, uint numUniformBuffers)
@@ -200,6 +260,29 @@ public unsafe class GpuRenderer : IDisposable
             }
             else
             {
+                SDL_BindGPUGraphicsPipeline(renderPass, _pipeline);
+                var vtxBinding = new SDL_GPUBufferBinding
+                {
+                    buffer = vtxBuffer,
+                    offset = 0
+                };
+                SDL_BindGPUVertexBuffers(renderPass, 0, &vtxBinding, 1);
+
+                var idxBinding = new SDL_GPUBufferBinding
+                {
+                    buffer = idxBuffer,
+                    offset = 0
+                };
+
+                SDL_BindGPUIndexBuffer(renderPass, &idxBinding, SDL_GPUIndexElementSize.SDL_GPU_INDEXELEMENTSIZE_32BIT);
+
+                var view = Matrix4x4.CreateLookAt(new Vector3(3.0f, 2.5f, 3.0f), new Vector3(0.5f, 0.5f, 0.5f), new Vector3(0f,1f,0f));
+                var projection = Matrix4x4.CreatePerspectiveFieldOfView(MathF.PI / 3, 1280f / 720f, 0.1f, 100f);
+                var mvp = view*projection;
+
+                SDL_PushGPUVertexUniformData(cmdBuffer, 0, (nint)(&mvp), (uint)sizeof(Matrix4x4));
+
+                SDL_DrawGPUIndexedPrimitives(renderPass, 36, 1, 0, 0, 0);
                 SDL_EndGPURenderPass(renderPass);
             }
         }
@@ -226,6 +309,7 @@ public unsafe class GpuRenderer : IDisposable
             Console.Error.WriteLine("Could not wait for GPU idle");
             Console.Error.WriteLine(SDL_GetError());
         }
+        SDL_ReleaseGPUGraphicsPipeline(_device, _pipeline);
         SDL_ReleaseWindowFromGPUDevice(_device, _window);
         SDL_DestroyGPUDevice(_device);
     }
