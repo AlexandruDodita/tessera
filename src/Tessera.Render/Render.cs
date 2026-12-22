@@ -17,6 +17,10 @@ public unsafe class GpuRenderer : IDisposable
     private SDL_GPUBuffer* idxBuffer;
 
     private SDL_GPUGraphicsPipeline* _pipeline;
+    private SDL_GPUTexture* _depthTexture;
+    private uint _depthWidth;
+    private uint _depthHeight;
+     
     private uint _shaderFormat = SDL_GPU_SHADERFORMAT_SPIRV;
 
 #if DEBUG
@@ -49,6 +53,10 @@ public unsafe class GpuRenderer : IDisposable
             size = (uint)(mesh.Vertices.Count * sizeof(ChunkVertex)),
         };
         vtxBuffer = SDL_CreateGPUBuffer(_device, &vtxInfo);
+        if (vtxBuffer == null)
+        {
+            throw new InvalidOperationException($"Could not create vertex buffer: {SDL_GetError()}");
+        }
 
         var idxInfo = new SDL_GPUBufferCreateInfo
         {
@@ -56,6 +64,10 @@ public unsafe class GpuRenderer : IDisposable
             size = (uint)(mesh.Indices.Count * sizeof(uint))
         };
         idxBuffer = SDL_CreateGPUBuffer(_device, &idxInfo);
+        if (idxBuffer == null)
+        {
+            throw new InvalidOperationException($"Could not create index buffer: {SDL_GetError()}");
+        }
 
         var transferInfo =  new SDL_GPUTransferBufferCreateInfo
         {
@@ -64,11 +76,19 @@ public unsafe class GpuRenderer : IDisposable
         };
 
         var transferBuffer = SDL_CreateGPUTransferBuffer(_device, &transferInfo);
+        if (transferBuffer == null)
+        {
+            throw new InvalidOperationException($"Could not create transfer buffer: {SDL_GetError()}");
+        }
         
         var vertexBytes = MemoryMarshal.AsBytes(CollectionsMarshal.AsSpan(mesh.Vertices));
         var indexBytes = MemoryMarshal.AsBytes(CollectionsMarshal.AsSpan(mesh.Indices));
 
         var mapped = (byte*)SDL_MapGPUTransferBuffer(_device, transferBuffer, false);
+        if (mapped == null)
+        {
+            throw new InvalidOperationException($"Could not map transfer buffer: {SDL_GetError()}");
+        }
         var target = new Span<byte>(mapped, vertexBytes.Length + indexBytes.Length);
 
         vertexBytes.CopyTo(target);
@@ -83,6 +103,10 @@ public unsafe class GpuRenderer : IDisposable
             throw new InvalidOperationException($"Could not acquire command buffer: {error}");
         }
         var copyPass = SDL_BeginGPUCopyPass(cmdBuffer);
+        if (copyPass == null)
+        {
+            throw new InvalidOperationException($"Could not begin copy pass: {SDL_GetError()}");
+        }
         var transferBufferLoc = new SDL_GPUTransferBufferLocation{
             transfer_buffer = transferBuffer,
             offset = 0
@@ -112,7 +136,10 @@ public unsafe class GpuRenderer : IDisposable
         SDL_UploadToGPUBuffer(copyPass, &transferBufferIdxLoc, &destinationIdx, false);
 
         SDL_EndGPUCopyPass(copyPass);
-        SDL_SubmitGPUCommandBuffer(cmdBuffer);
+        if (!SDL_SubmitGPUCommandBuffer(cmdBuffer))
+        {
+            throw new InvalidOperationException($"Could not submit upload command buffer: {SDL_GetError()}");
+        }
         SDL_ReleaseGPUTransferBuffer(_device, transferBuffer);
 
         var vertexShader = LoadShader("cube.vert.spv", "vertexMain", SDL_GPUShaderStage.SDL_GPU_SHADERSTAGE_VERTEX, 1);
@@ -161,19 +188,32 @@ public unsafe class GpuRenderer : IDisposable
             target_info =
             {
                 num_color_targets = 1,
-                color_target_descriptions = &colorTarget
+                color_target_descriptions = &colorTarget,
+                has_depth_stencil_target = true,
+                depth_stencil_format = SDL_GPUTextureFormat.SDL_GPU_TEXTUREFORMAT_D32_FLOAT
             },
             rasterizer_state = new SDL_GPURasterizerState
             {
                 cull_mode = SDL_GPUCullMode.SDL_GPU_CULLMODE_BACK,
                 front_face = SDL_GPUFrontFace.SDL_GPU_FRONTFACE_COUNTER_CLOCKWISE,
             },
+            depth_stencil_state = new SDL_GPUDepthStencilState {
+                enable_depth_test = true,
+                enable_depth_write = true,
+                compare_op = SDL_GPUCompareOp.SDL_GPU_COMPAREOP_LESS
+            }
         };
 
         _pipeline = SDL_CreateGPUGraphicsPipeline(_device, &pipelineInfo);
+        var pipelineError = SDL_GetError();
 
         SDL_ReleaseGPUShader(_device, vertexShader);
         SDL_ReleaseGPUShader(_device, fragmentShader);
+
+        if (_pipeline == null)
+        {
+            throw new InvalidOperationException($"Could not create pipeline: {pipelineError}");
+        }
     }
 
     private SDL_GPUShader* LoadShader(string fileName, string entrypoint, SDL_GPUShaderStage stage, uint numUniformBuffers)
@@ -222,7 +262,10 @@ public unsafe class GpuRenderer : IDisposable
 
         SDL_GPUTexture* swapchainTexture;
 
-        if (!SDL_WaitAndAcquireGPUSwapchainTexture(cmdBuffer, _window, &swapchainTexture, null, null))
+        uint width;
+        uint height;
+
+        if (!SDL_WaitAndAcquireGPUSwapchainTexture(cmdBuffer, _window, &swapchainTexture, &width, &height))
         {
             Console.Error.WriteLine("Could not acquire swapchain texture");
             Console.Error.WriteLine(SDL_GetError());
@@ -231,25 +274,58 @@ public unsafe class GpuRenderer : IDisposable
             return false;
         }
 
-
-        var targetInfo = new SDL_GPUColorTargetInfo
-        {
-            texture = swapchainTexture,
-
-            cycle = true,
-
-            load_op = SDL_GPULoadOp.SDL_GPU_LOADOP_CLEAR,
-
-            store_op = SDL_GPUStoreOp.SDL_GPU_STOREOP_STORE,
-
-            clear_color = new SDL_FColor {r = 0.16f, g = 0.47f, b = 0.34f, a =1.0f}
-        };
-
-        
-        // Null while the window is minimised: skip the pass, still submit.
         if (swapchainTexture != null)
         {
-            var renderPass = SDL_BeginGPURenderPass(cmdBuffer, &targetInfo, 1, null);
+            if (_depthTexture == null || width != _depthWidth || height != _depthHeight)
+            {
+                SDL_ReleaseGPUTexture(_device, _depthTexture);
+
+                var textureInfo = new SDL_GPUTextureCreateInfo{
+                    type = SDL_GPUTextureType.SDL_GPU_TEXTURETYPE_2D,
+                    format = SDL_GPUTextureFormat.SDL_GPU_TEXTUREFORMAT_D32_FLOAT,
+                    usage = SDL_GPUTextureUsageFlags.SDL_GPU_TEXTUREUSAGE_DEPTH_STENCIL_TARGET,
+                    num_levels = 1,
+                    sample_count = SDL_GPUSampleCount.SDL_GPU_SAMPLECOUNT_1,
+                    width = width,
+                    height = height,
+                    layer_count_or_depth = 1
+                };
+                _depthTexture = SDL_CreateGPUTexture(_device, &textureInfo);
+                if (_depthTexture == null)
+                {
+                    Console.Error.WriteLine("Could not create depth texture");
+                    Console.Error.WriteLine(SDL_GetError());
+
+                    SDL_CancelGPUCommandBuffer(cmdBuffer);
+                    return false;
+                }
+
+                _depthWidth = width;
+                _depthHeight = height;
+            }
+
+            var targetInfo = new SDL_GPUColorTargetInfo
+            {
+                texture = swapchainTexture,
+
+                cycle = true,
+
+                load_op = SDL_GPULoadOp.SDL_GPU_LOADOP_CLEAR,
+
+                store_op = SDL_GPUStoreOp.SDL_GPU_STOREOP_STORE,
+
+                clear_color = new SDL_FColor {r = 0.16f, g = 0.47f, b = 0.34f, a =1.0f}
+            };
+
+            var depthTargetInfo = new SDL_GPUDepthStencilTargetInfo{
+                texture = _depthTexture,
+                clear_depth = 1.0f,
+                load_op = SDL_GPULoadOp.SDL_GPU_LOADOP_CLEAR,
+                store_op = SDL_GPUStoreOp.SDL_GPU_STOREOP_DONT_CARE,
+                stencil_load_op = SDL_GPULoadOp.SDL_GPU_LOADOP_DONT_CARE,
+                stencil_store_op = SDL_GPUStoreOp.SDL_GPU_STOREOP_DONT_CARE
+            };
+            var renderPass = SDL_BeginGPURenderPass(cmdBuffer, &targetInfo, 1, &depthTargetInfo);
             if (renderPass == null)
             {
                 Console.Error.WriteLine("Could not begin render pass");
@@ -310,6 +386,7 @@ public unsafe class GpuRenderer : IDisposable
             Console.Error.WriteLine(SDL_GetError());
         }
         SDL_ReleaseGPUGraphicsPipeline(_device, _pipeline);
+        SDL_ReleaseGPUTexture(_device, _depthTexture);
         SDL_ReleaseWindowFromGPUDevice(_device, _window);
         SDL_DestroyGPUDevice(_device);
     }
