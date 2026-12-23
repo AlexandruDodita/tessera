@@ -8,6 +8,7 @@
     <Project Path="src/Tessera.App/Tessera.App.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Tessera.Common.Tests/Tessera.Common.Tests.csproj" />
     <Project Path="tests/Tessera.Voxel.Tests/Tessera.Voxel.Tests.csproj" />
     <Project Path="tests/Tessera.World.Tests/Tessera.World.Tests.csproj" />
     <Project Path="tests/Tessera.Meshing.Tests/Tessera.Meshing.Tests.csproj" />

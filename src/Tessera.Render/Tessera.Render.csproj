@@ -4,6 +4,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="../Tessera.Common/Tessera.Common.csproj" />
     <ProjectReference Include="../Tessera.Meshing/Tessera.Meshing.csproj" />
     <PackageReference Include="ppy.SDL3-CS" />
   </ItemGroup>

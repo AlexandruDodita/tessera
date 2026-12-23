@@ -1,7 +1,9 @@
 // Start here: docs/tasks/002-cube-of-shame.md
 using SDL;
 using static SDL.SDL3;
+using Tessera.Common;
 using Tessera.Render;
+using System.Numerics;
 namespace Tessera.App;
 
 class App {
@@ -25,7 +27,13 @@ class App {
             return 1;
         }
 
-        var renderer = new GpuRenderer(window);        
+        var renderer = new GpuRenderer(window);
+
+        var lookDirection = new Vector3(-2.5f, -2f, -2.5f);
+        var camera = new Camera(
+            new WorldPos(3, 2.5, 3),
+            yaw: MathF.Atan2(lookDirection.X, -lookDirection.Z),
+            pitch: MathF.Asin(lookDirection.Y / lookDirection.Length()));
 
         // SDL_CreateGPUShader(gpuDevice, )
 
@@ -35,7 +43,7 @@ class App {
         SDL_Event sdlevent;
         while (!done)
         {
-            if (!renderer.DrawFrame())
+            if (!renderer.DrawFrame(camera))
             {
                 exitCode = 1;
                 done = true;

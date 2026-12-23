@@ -1,5 +1,6 @@
 using SDL;
 using static SDL.SDL3;
+using Tessera.Common;
 using Tessera.Meshing;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -247,18 +248,9 @@ public unsafe class GpuRenderer : IDisposable
     }
 
     // False when the frame failed; the error is already logged.
-    public unsafe bool DrawFrame()
+    public unsafe bool DrawFrame(Camera camera)
     {
         var cmdBuffer = SDL_AcquireGPUCommandBuffer(_device);
-        var camera = new WorldPos(3, 2.5, 3);
-        var cubeOrigin =  new WorldPos(0,0,0);
-
-        var offset = new Vector4(
-            (float)(cubeOrigin.x-camera.x),
-            (float)(cubeOrigin.y-camera.y),
-            (float)(cubeOrigin.z-camera.z),
-            0
-        );
 
         if (cmdBuffer == null)
         {
@@ -362,9 +354,9 @@ public unsafe class GpuRenderer : IDisposable
 
                 SDL_BindGPUIndexBuffer(renderPass, &idxBinding, SDL_GPUIndexElementSize.SDL_GPU_INDEXELEMENTSIZE_32BIT);
 
-                var view = Matrix4x4.CreateLookAt(new Vector3(0f), new Vector3(-2.5f, -2f, -2.5f), new Vector3(0f,1f,0f));
-                var projection = Matrix4x4.CreatePerspectiveFieldOfView(MathF.PI / 3, (float)width/height, 0.1f, 100f);
-                var mvp = view*projection;
+                var cubeOrigin = new WorldPos(0, 0, 0);
+                var offset = new Vector4(camera.OffsetTo(cubeOrigin), 0);
+                var mvp = camera.ViewProjection((float)width / height);
 
                 var cameraUniforms = new CameraUniforms{mvp=mvp, offset=offset};
 
