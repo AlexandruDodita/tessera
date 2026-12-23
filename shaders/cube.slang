@@ -1,5 +1,6 @@
 struct Uniforms{
     float4x4 mvp;
+    float4 offset;
 };
 
 [[vk::binding(0,1)]]
@@ -26,6 +27,8 @@ struct VertexOutput{
 [shader("vertex")]
 VertexOutput vertexMain(VertexInput input){
     VertexOutput output;
+
+    input.positions = cUniforms.offset.xyz + input.positions;
 
     
     float4 worldPos = float4(input.positions, 1.0);

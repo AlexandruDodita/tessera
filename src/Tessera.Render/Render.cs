@@ -250,6 +250,16 @@ public unsafe class GpuRenderer : IDisposable
     public unsafe bool DrawFrame()
     {
         var cmdBuffer = SDL_AcquireGPUCommandBuffer(_device);
+        var camera = new WorldPos(3, 2.5, 3);
+        var cubeOrigin =  new WorldPos(0,0,0);
+
+        var offset = new Vector4(
+            (float)(cubeOrigin.x-camera.x),
+            (float)(cubeOrigin.y-camera.y),
+            (float)(cubeOrigin.z-camera.z),
+            0
+        );
+
         if (cmdBuffer == null)
         {
             Console.Error.WriteLine("Could not acquire command buffer");
@@ -296,7 +306,7 @@ public unsafe class GpuRenderer : IDisposable
                     Console.Error.WriteLine("Could not create depth texture");
                     Console.Error.WriteLine(SDL_GetError());
 
-                    SDL_CancelGPUCommandBuffer(cmdBuffer);
+                    SDL_SubmitGPUCommandBuffer(cmdBuffer);
                     return false;
                 }
 
@@ -352,11 +362,13 @@ public unsafe class GpuRenderer : IDisposable
 
                 SDL_BindGPUIndexBuffer(renderPass, &idxBinding, SDL_GPUIndexElementSize.SDL_GPU_INDEXELEMENTSIZE_32BIT);
 
-                var view = Matrix4x4.CreateLookAt(new Vector3(3.0f, 2.5f, 3.0f), new Vector3(0.5f, 0.5f, 0.5f), new Vector3(0f,1f,0f));
-                var projection = Matrix4x4.CreatePerspectiveFieldOfView(MathF.PI / 3, 1280f / 720f, 0.1f, 100f);
+                var view = Matrix4x4.CreateLookAt(new Vector3(0f), new Vector3(-2.5f, -2f, -2.5f), new Vector3(0f,1f,0f));
+                var projection = Matrix4x4.CreatePerspectiveFieldOfView(MathF.PI / 3, (float)width/height, 0.1f, 100f);
                 var mvp = view*projection;
 
-                SDL_PushGPUVertexUniformData(cmdBuffer, 0, (nint)(&mvp), (uint)sizeof(Matrix4x4));
+                var cameraUniforms = new CameraUniforms{mvp=mvp, offset=offset};
+
+                SDL_PushGPUVertexUniformData(cmdBuffer, 0, (nint)(&cameraUniforms), (uint)sizeof(CameraUniforms));
 
                 SDL_DrawGPUIndexedPrimitives(renderPass, 36, 1, 0, 0, 0);
                 SDL_EndGPURenderPass(renderPass);

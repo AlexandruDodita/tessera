@@ -48,7 +48,7 @@ These are the orange boxes in the [frame flow diagram](img/001-frame-flow.png):
 3. **The cube.** Fill a `ChunkMesh` following the rules below.
 4. **Upload.** Create a vertex buffer and an index buffer on the GPU. Fill them through a transfer buffer and a copy pass.
 5. **Depth texture.** Make it the same size as the window image, and recreate it when the window size changes.
-6. **Camera.** A fixed position or a simple orbit; a fly camera is the stretch goal. It produces a view matrix, a projection matrix and the cube's offset from the camera.
+6. **Camera.** A fixed position or a simple orbit; the fly camera comes last, in its own part below. It produces a view matrix, a projection matrix and the cube's offset from the camera.
 7. **Per frame.**
    1. Begin the render pass with a colour target and a depth target.
    2. Bind the pipeline and both buffers.
@@ -193,7 +193,9 @@ Mind the order: `ddy` first. The framebuffer's y axis points down, so `cross(ddx
 | A `Validation Error` and then a crash | Uniform buffer in the wrong set, or a wrong `num_uniform_buffers` (see Plumbing) |
 </details>
 
-## Stretch goal: fly camera
+## Last part: fly camera
+
+The cube works without it, but you need it to look around a whole chunk in Task 003.
 
 - Use WASD to move and the mouse to look.
 - `SDL_SetWindowRelativeMouseMode` hides and captures the mouse, and `SDL_EVENT_MOUSE_MOTION` gives `xrel` and `yrel`.
@@ -227,6 +229,7 @@ Mind the order: `ddy` first. The framebuffer's y axis points down, so `cross(ddx
 - `Program.cs` keeps the window and events; all GPU code lives in `Tessera.Render`.
 - `scripts/win-client.sh` shows the same on your Windows GPU.
 - `scripts/check.sh` passes.
+- Fly camera: WASD moves, the mouse looks, and the speed doesn't depend on the frame rate.
 
 ## After this
 
