@@ -41,8 +41,58 @@ class App {
 
         //draw loop
         SDL_Event sdlevent;
+        SDLBool* keyboard;
+        SDL_SetWindowRelativeMouseMode(window, true);
+
+        var lastTicks = SDL_GetTicksNS();
         while (!done)
         {
+
+            float mouseX, mouseY;
+            SDL_GetRelativeMouseState(&mouseX, &mouseY);
+            
+            const float mouseSensitivity = 0.002f; //todo, make this a setting at some point 
+            const float maxPitch = MathF.PI / 2f -0.01f; //(when we have a settings menu)
+
+            keyboard = SDL_GetKeyboardState(null);
+            var speed = 5.0;
+            var now = SDL_GetTicksNS();
+            var dtSeconds = (now - lastTicks)/1000000000.0;
+            lastTicks = now;
+            Vector3 move = Vector3.Zero;
+            if (keyboard[(int)SDL_Scancode.SDL_SCANCODE_W])
+            {
+                move += camera.Forward;
+            }
+            if (keyboard[(int)SDL_Scancode.SDL_SCANCODE_S])
+            {
+                move -= camera.Forward;
+            }
+            if (keyboard[(int)SDL_Scancode.SDL_SCANCODE_A])
+            {
+                move -= camera.Right;
+            }
+            if (keyboard[(int)SDL_Scancode.SDL_SCANCODE_D])
+            {
+                move += camera.Right;
+            }
+
+            if (move != Vector3.Zero)
+            {
+                move = Vector3.Normalize(move) * (float)(speed * dtSeconds);
+            }
+
+            camera.Position = new WorldPos(
+                camera.Position.x + move.X,
+                camera.Position.y + move.Y,
+                camera.Position.z + move.Z
+            );
+
+            camera.Yaw += mouseX*mouseSensitivity;
+            camera.Pitch -= mouseY*mouseSensitivity;
+            camera.Pitch = Math.Clamp(camera.Pitch, -maxPitch, maxPitch);
+
+
             if (!renderer.DrawFrame(camera))
             {
                 exitCode = 1;

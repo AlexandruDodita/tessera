@@ -13,6 +13,13 @@ public class CameraTests
     }
 
     [Fact]
+    public void Right_is_forward_cross_up()
+    {
+        AssertVector(new Vector3(1, 0, 0), new Camera(default, 0, 0).Right);
+        AssertVector(new Vector3(0, 0, 1), new Camera(default, MathF.PI / 2, 0).Right);
+    }
+
+    [Fact]
     public void OffsetTo_subtracts_in_double_before_the_float_cast()
     {
         var camera = new Camera(new WorldPos(1_000_000_000, 0, 0), 0, 0);

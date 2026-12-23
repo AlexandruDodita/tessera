@@ -17,4 +17,8 @@ scratch/
 .vs/
 *.user
 *.suo
-.claude/settings.local.json
+
+# Agent tools
+.claude/
+CLAUDE.md
+.commandcode/

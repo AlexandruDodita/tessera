@@ -33,6 +33,8 @@ public struct Camera
         }
     }
 
+    public Vector3 Right => Vector3.Normalize(Vector3.Cross(Forward, Vector3.UnitY));
+
     public Matrix4x4 ViewMatrix() => Matrix4x4.CreateLookAt(Vector3.Zero, Forward, Vector3.UnitY);
 
     public Matrix4x4 ProjectionMatrix(float aspect) =>
